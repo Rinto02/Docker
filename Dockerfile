@@ -1,7 +1,8 @@
 FROM ubuntu:24.04
 
 LABEL org.opencontainers.image.title="ROTTR Android build environment" \
-      org.opencontainers.image.description="Pinned Android SDK/NDK and native build tools for ROTTR-Recomp-Android"
+      org.opencontainers.image.description="Pinned Android SDK/NDK and native build tools for ROTTR-Recomp-Android" \
+      org.opencontainers.image.source="https://github.com/Rinto02/Docker"
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=Asia/Dhaka \
@@ -26,7 +27,6 @@ RUN apt-get update \
         cpio \
         curl \
         erofs-utils \
-        fastfetch \
         fastboot \
         git \
         iproute2 \
@@ -40,6 +40,7 @@ RUN apt-get update \
         nano \
         ninja-build \
         npm \
+        openjdk-17-jdk-headless \
         openssh-client \
         openssh-server \
         plocate \
@@ -69,8 +70,9 @@ RUN mkdir -p "$ANDROID_HOME/cmdline-tools" \
     && curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/android-commandline-tools.zip \
     && unzip -q /tmp/android-commandline-tools.zip -d "$ANDROID_HOME/cmdline-tools" \
     && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
-    && rm /tmp/android-commandline-tools.zip \
-    && yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+    && rm /tmp/android-commandline-tools.zip
+
+RUN yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
 
 RUN sdkmanager --sdk_root="$ANDROID_HOME" \
         "platform-tools" \
