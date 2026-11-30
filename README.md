@@ -21,6 +21,10 @@ The GitHub Actions workflow builds and publishes
 `ghcr.io/rinto02/rottr-android-builder:latest` and a commit-SHA tag. It uses
 the GitHub Actions BuildKit cache rather than disabling the build cache.
 
+## Allow the ROTTR workflow to pull the private image
+
+GitHub Container Registry creates new packages as private. After the first successful publish, open the `rottr-android-builder` package under your GitHub profile, then **Package settings → Manage Actions access → Add repository**. Add `Rinto02/ROTTR-Recomp-Android` with **Read** access. This keeps the toolchain image private; the Android workflow already authenticates with its repository-scoped `GITHUB_TOKEN`.
+
 ## Use locally
 
 From the ROTTR-Recomp-Android checkout:
