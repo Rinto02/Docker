@@ -1,36 +1,48 @@
-name: Build & Push Docker Image
+name: Build & Push ROTTR Android Toolchain
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - proprietary/**
+      - .github/workflows/docker.yml
   workflow_dispatch:
-
-env:
-  GITHUB_USERNAME: rinto02        # must be lowercase
-  IMAGE_NAME: ubuntu
-  IMAGE_TAG: latest
 
 permissions:
   contents: read
   packages: write
 
 jobs:
-  push:
-    runs-on: ubuntu-latest
-
+  publish:
+    name: Build and publish toolchain image
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: ${{ env.GITHUB_USERNAME }}
+          username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build the image
-        run: |
-          docker build --no-cache -t ghcr.io/${GITHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG} .
-
-      - name: Push the image
-        run: |
-          docker push ghcr.io/${GITHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/rinto02/rottr-android-builder:latest
+            ghcr.io/rinto02/rottr-android-builder:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
