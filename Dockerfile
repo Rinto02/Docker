@@ -1,104 +1,86 @@
-# Base Image: Ubuntu
-FROM ubuntu:latest
+FROM ubuntu:24.04
 
-CMD ["--cpus", "16"]
-CMD ["--memory", "32g"]
-CMD ["--oom-kill-disable"]
+LABEL org.opencontainers.image.title="ROTTR Android build environment" \
+      org.opencontainers.image.description="Pinned Android SDK/NDK and native build tools for ROTTR-Recomp-Android"
 
-# Working Directory
-WORKDIR /root
+ENV DEBIAN_FRONTEND=noninteractive \
+    TZ=Asia/Dhaka \
+    ANDROID_HOME=/opt/android-sdk \
+    ANDROID_SDK_ROOT=/opt/android-sdk \
+    ANDROID_NDK_HOME=/opt/android-sdk/ndk/27.2.12479018 \
+    ANDROID_NDK_ROOT=/opt/android-sdk/ndk/27.2.12479018 \
+    GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx2048m" \
+    PATH=/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:$PATH
 
-# Maintainer
-MAINTAINER sreeshankark <sreeshankar0910@gmail.com>
+WORKDIR /workspace
 
-# Delete the profile files (we'll copy our own in the next step)
-RUN \
-rm -f \
-    /etc/profile \
-    ~/.profile \
-    ~/.bashrc
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        adb \
+        aria2 \
+        build-essential \
+        ca-certificates \
+        ccache \
+        clang \
+        cmake \
+        cpio \
+        curl \
+        erofs-utils \
+        fastfetch \
+        fastboot \
+        git \
+        iproute2 \
+        iputils-ping \
+        jq \
+        libssl-dev \
+        libvulkan-dev \
+        lld \
+        llvm \
+        mingw-w64 \
+        nano \
+        ninja-build \
+        npm \
+        openssh-client \
+        openssh-server \
+        plocate \
+        pkg-config \
+        python3 \
+        python3-pip \
+        rclone \
+        rsync \
+        silversearcher-ag \
+        sudo \
+        tar \
+        tmate \
+        tmux \
+        tzdata \
+        unzip \
+        wget \
+        zip \
+    && ln -sf /usr/bin/python3 /usr/local/bin/python \
+    && ln -sf "/usr/share/zoneinfo/$TZ" /etc/localtime \
+    && echo "$TZ" > /etc/timezone \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy the Proprietary Files
-COPY ./proprietary / 
+# Keep the existing custom shell configuration and helper utilities.
+COPY ./proprietary/ /
 
-# apt update
-RUN apt update
+RUN mkdir -p "$ANDROID_HOME/cmdline-tools" \
+    && curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/android-commandline-tools.zip \
+    && unzip -q /tmp/android-commandline-tools.zip -d "$ANDROID_HOME/cmdline-tools" \
+    && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
+    && rm /tmp/android-commandline-tools.zip \
+    && yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
 
-# Install sudo
-RUN apt install apt-utils sudo -y
-     
-# tzdata
-ENV TZ Asia/Kolkata
+RUN sdkmanager --sdk_root="$ANDROID_HOME" \
+        "platform-tools" \
+        "platforms;android-34" \
+        "build-tools;34.0.0" \
+        "cmake;3.22.1" \
+        "ndk;27.2.12479018" \
+    && test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" \
+    && test -f /usr/share/mingw-w64/include/d3d11.h \
+    && test -f /usr/share/mingw-w64/include/dxgi.h \
+    && apt-get clean
 
-
-RUN \
-DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tzdata \
-&& ln -sf /usr/share/zoneinfo/$TZ /etc/localtime \
-&& apt-get install -y tzdata \
-&& dpkg-reconfigure --frontend noninteractive tzdata
-
-# Install git and ssh
-RUN sudo apt install git ssh -y
-RUN sudo apt install repo -y
-
-# Configure git
-ENV GIT_USERNAME Sanju0910
-ENV GIT_EMAIL sreeshankar0910@gmail.com
-RUN \
-    git config --global user.name $GIT_USERNAME \
-&&  git config --global user.email $GIT_EMAIL
-
-# Update Packages
-RUN \
-sudo apt update
-
-# Upgrade Packages
-RUN \
-sudo apt upgrade -y
-
-# Autoremove Unwanted Packages
-RUN \
-sudo apt autoremove -y
-
-# Install Packages
-RUN \
-sudo apt install \
-    curl wget aria2 tmate python2 python3 silversearch* \
-    iputils-ping iproute2 \
-    nano rsync rclone tmux screen openssh-server \
-    python3-pip adb fastboot jq npm neofetch mlocate \
-    zip unzip tar ccache \
-    cpio lzma \
-    -y
-
-# Filesystems
-RUN \
-sudo apt install \
-    erofs-utils \
-    -y
-
-RUN \
-sudo pip install \
-    twrpdtgen
-
-# Install schedtool and Java
-RUN \
-    sudo apt install \
-        schedtool openjdk-8-jdk \
-    -y
-
-# Setup Android Build Environment
-RUN \
-git clone https://github.com/akhilnarang/scripts.git /tmp/scripts \
-&& sudo bash /tmp/scripts/setup/android_build_env.sh \
-&& rm -rf /tmp/scripts
-
-# Use python2 as the Default python
-RUN \
-sudo ln -sf /usr/bin/python2 /usr/bin/python
-
-RUN \
-sudo pip install ninja
-
-# Run bash
 CMD ["bash"]
