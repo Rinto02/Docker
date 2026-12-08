@@ -42,7 +42,7 @@ jobs:
         uses: reproducible-containers/buildkit-cache-dance@v3
         with:
           cache-map: |
-            {"rottr-rexglue-ccache": "/root/.cache/ccache"}
+            {"rottr-rexglue-ccache": ".buildkit-cache/ccache"}
 
       - name: Build and push image
         uses: docker/build-push-action@v6
