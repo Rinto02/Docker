@@ -18,7 +18,7 @@ WORKDIR /workspace
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        adb aria2 build-essential ca-certificates ccache clang-20 clang-tools-20 \
+        adb aria2 build-essential ca-certificates ccache \
         cmake cpio curl erofs-utils fastboot g++-13 git gnupg gh iproute2 \
         iputils-ping jq libasound2-dev libdecor-0-dev libgtk-3-dev libpipewire-0.3-dev \
         libpulse-dev libssl-dev libstdc++-13-dev libvulkan-dev libwayland-bin \
