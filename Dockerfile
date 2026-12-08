@@ -8,60 +8,32 @@ ENV DEBIAN_FRONTEND=noninteractive \
     TZ=Asia/Dhaka \
     ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk \
-    ANDROID_NDK_HOME=/opt/android-sdk/ndk/27.2.12479018 \
-    ANDROID_NDK_ROOT=/opt/android-sdk/ndk/27.2.12479018 \
+    ANDROID_NDK_HOME=/opt/android-ndk-r29 \
+    ANDROID_NDK_ROOT=/opt/android-ndk-r29 \
+    NDK_ROOT=/opt/android-ndk-r29 \
     GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx2048m" \
-    PATH=/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:$PATH
+    PATH=/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:/usr/lib/llvm-20/bin:$PATH
 
 WORKDIR /workspace
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        adb \
-        aria2 \
-        build-essential \
-        ca-certificates \
-        ccache \
-        clang \
-        cmake \
-        cpio \
-        curl \
-        erofs-utils \
-        fastboot \
-        git \
-        iproute2 \
-        iputils-ping \
-        jq \
-        libssl-dev \
-        libvulkan-dev \
-        lld \
-        llvm \
-        mingw-w64 \
-        nano \
-        ninja-build \
-        npm \
-        openjdk-17-jdk-headless \
-        openssh-client \
-        openssh-server \
-        plocate \
-        pkg-config \
-        python3 \
-        python3-pip \
-        rclone \
-        rsync \
-        silversearcher-ag \
-        sudo \
-        tar \
-        tmate \
-        tmux \
-        tzdata \
-        unzip \
-        wget \
-        zip \
+        adb aria2 build-essential ca-certificates ccache clang-20 clang-tools-20 \
+        cmake cpio curl erofs-utils fastboot g++-13 git gnupg gh iproute2 \
+        iputils-ping jq libasound2-dev libdecor-0-dev libgtk-3-dev libpipewire-0.3-dev \
+        libpulse-dev libssl-dev libstdc++-13-dev libvulkan-dev libwayland-bin \
+        libwayland-dev libx11-xcb-dev libxkbcommon-dev libxss-dev lld-20 llvm-20 \
+        mingw-w64 nano ninja-build npm openjdk-17-jdk-headless openssh-client \
+        openssh-server plocate pkg-config python3 python3-pip rclone rsync \
+        silversearcher-ag sudo tar tmate tmux tzdata unzip wget zip \
+    && wget -q https://apt.llvm.org/llvm.sh -O /tmp/llvm.sh \
+    && chmod +x /tmp/llvm.sh \
+    && /tmp/llvm.sh 20 \
+    && apt-get install -y --no-install-recommends clang-20 clang-tools-20 lld-20 llvm-20 \
     && ln -sf /usr/bin/python3 /usr/local/bin/python \
     && ln -sf "/usr/share/zoneinfo/$TZ" /etc/localtime \
     && echo "$TZ" > /etc/timezone \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* /tmp/llvm.sh
 
 # Keep the existing custom shell configuration and helper utilities.
 COPY ./proprietary/ /
@@ -70,17 +42,21 @@ RUN mkdir -p "$ANDROID_HOME/cmdline-tools" \
     && curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/android-commandline-tools.zip \
     && unzip -q /tmp/android-commandline-tools.zip -d "$ANDROID_HOME/cmdline-tools" \
     && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
-    && rm /tmp/android-commandline-tools.zip
-
-RUN yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
-
-RUN sdkmanager --sdk_root="$ANDROID_HOME" \
+    && rm /tmp/android-commandline-tools.zip \
+    && yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null \
+    && sdkmanager --sdk_root="$ANDROID_HOME" \
         "platform-tools" \
-        "platforms;android-34" \
-        "build-tools;34.0.0" \
+        "platforms;android-36" \
+        "build-tools;36.0.0" \
         "cmake;3.22.1" \
-        "ndk;27.2.12479018" \
+    && curl -fL --retry 3 https://dl.google.com/android/repository/android-ndk-r29-linux.zip -o /tmp/android-ndk-r29-linux.zip \
+    && unzip -q /tmp/android-ndk-r29-linux.zip -d /opt \
+    && rm /tmp/android-ndk-r29-linux.zip \
     && test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" \
+    && test -x /usr/bin/clang-20 \
+    && test -x /usr/bin/clang++-20 \
+    && test -x /usr/bin/ld.lld-20 \
+    && test -f "$ANDROID_HOME/build-tools/36.0.0/apksigner" \
     && test -f /usr/share/mingw-w64/include/d3d11.h \
     && test -f /usr/share/mingw-w64/include/dxgi.h \
     && apt-get clean
