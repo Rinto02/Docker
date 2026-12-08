@@ -46,7 +46,7 @@ RUN git clone --recursive --branch v0.13.1 https://github.com/rexglue/rexglue-sd
 # Apply the Android compatibility patch and prebuild the host ReXGlue codegen tool.
 COPY ./rexglue-sdk-android.patch /tmp/rexglue-sdk-android.patch
 RUN git -C "$REXSDK_DIR" apply /tmp/rexglue-sdk-android.patch \
-    && cmake --preset linux-amd64 -S "$REXSDK_DIR" \
+    && cd "$REXSDK_DIR" && cmake --preset linux-amd64 \
     && cmake --build "$REXSDK_DIR/out/build/linux-amd64" --config RelWithDebInfo --target rexglue --parallel 2 \
     && test -x "$REXSDK_DIR/out/build/linux-amd64/RelWithDebInfo/rexgluerd" \
     && rm /tmp/rexglue-sdk-android.patch
