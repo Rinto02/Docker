@@ -8,12 +8,16 @@ The image is based on Ubuntu 24.04 and contains:
 - OpenJDK 17, Android SDK platform 36 and build-tools 36.0.0
 - Android NDK r29 and CMake 3.22.1
 - LLVM/Clang 20, LLD 20, CMake, Ninja and ccache
+- ReXGlue SDK v0.13.1 with the Android compatibility patch applied, including a prebuilt Linux host `rexgluerd` codegen executable
+- NDK linker wrappers and Android compiler-rt builtins preconfigured for the Android arm64 cross-build
 - MinGW-w64, including the D3D11 and DXGI headers used by COM generation
 - Python 3, Git, adb/fastboot and the existing shell/helper utilities
 
 The Dockerfile intentionally does not download or contain a copy of Rise of the
-Tomb Raider. Keep the game executable and data archives outside Git and mount
-the owner's game-data directory only when a local runtime workflow needs it.
+Tomb Raider, generated game C++, or a decrypted XEX. The private APK workflow
+checks out those inputs separately. The image contains the reusable SDK and
+host code-generation tool, so workflow runs do not clone the SDK, install the
+Android SDK/NDK, configure the NDK linker wrappers, or compile the host tool.
 
 ## Build
 
