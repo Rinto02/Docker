@@ -11,6 +11,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     ANDROID_NDK_HOME=/opt/android-ndk-r29 \
     ANDROID_NDK_ROOT=/opt/android-ndk-r29 \
     NDK_ROOT=/opt/android-ndk-r29 \
+    REXSDK_DIR=/opt/rexglue-sdk \
     GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx2048m" \
     PATH=/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:/usr/lib/llvm-20/bin:$PATH
 
@@ -34,6 +35,11 @@ RUN apt-get update \
     && ln -sf "/usr/share/zoneinfo/$TZ" /etc/localtime \
     && echo "$TZ" > /etc/timezone \
     && rm -rf /var/lib/apt/lists/* /tmp/llvm.sh
+
+# Preload the pinned ReXGlue SDK and all submodules into the reusable image.
+RUN git clone --recursive --branch v0.13.1 https://github.com/rexglue/rexglue-sdk.git "$REXSDK_DIR" \
+    && git -C "$REXSDK_DIR" checkout v0.13.1 \
+    && git -C "$REXSDK_DIR" submodule update --init --recursive
 
 # Keep the existing custom shell configuration and helper utilities.
 COPY ./proprietary/ /
