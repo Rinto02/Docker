@@ -5,9 +5,9 @@ This repository builds the reusable toolchain image used by
 
 The image is based on Ubuntu 24.04 and contains:
 
-- OpenJDK 17, Android SDK platform 34 and build-tools 34.0.0
-- Android NDK 27.2.12479018 and CMake 3.22.1
-- LLVM/Clang, LLD, CMake, Ninja and ccache
+- OpenJDK 17, Android SDK platform 36 and build-tools 36.0.0
+- Android NDK r29 and CMake 3.22.1
+- LLVM/Clang 20, LLD 20, CMake, Ninja and ccache
 - MinGW-w64, including the D3D11 and DXGI headers used by COM generation
 - Python 3, Git, adb/fastboot and the existing shell/helper utilities
 
