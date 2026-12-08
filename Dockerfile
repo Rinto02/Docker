@@ -26,7 +26,7 @@ RUN apt-get update \
         libwayland-dev libx11-xcb-dev libxkbcommon-dev libxss-dev \
         mingw-w64 nano ninja-build npm openjdk-17-jdk-headless openssh-client \
         openssh-server plocate pkg-config python3 python3-pip rclone rsync \
-        silversearcher-ag sudo tar tmate tmux tzdata unzip wget zip \
+        silversearcher-ag software-properties-common sudo tar tmate tmux tzdata unzip wget zip \
     && wget -q https://apt.llvm.org/llvm.sh -O /tmp/llvm.sh \
     && chmod +x /tmp/llvm.sh \
     && /tmp/llvm.sh 20 \
