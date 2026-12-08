@@ -22,7 +22,7 @@ RUN apt-get update \
         cmake cpio curl erofs-utils fastboot g++-13 git gnupg gh iproute2 \
         iputils-ping jq libasound2-dev libdecor-0-dev libgtk-3-dev libpipewire-0.3-dev \
         libpulse-dev libssl-dev libstdc++-13-dev libvulkan-dev libwayland-bin \
-        libwayland-dev libx11-xcb-dev libxkbcommon-dev libxss-dev lld-20 llvm-20 \
+        libwayland-dev libx11-xcb-dev libxkbcommon-dev libxss-dev \
         mingw-w64 nano ninja-build npm openjdk-17-jdk-headless openssh-client \
         openssh-server plocate pkg-config python3 python3-pip rclone rsync \
         silversearcher-ag sudo tar tmate tmux tzdata unzip wget zip \
