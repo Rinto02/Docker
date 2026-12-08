@@ -48,7 +48,7 @@ COPY ./rexglue-sdk-android.patch /tmp/rexglue-sdk-android.patch
 RUN git -C "$REXSDK_DIR" apply /tmp/rexglue-sdk-android.patch \
     && cd "$REXSDK_DIR" && cmake --preset linux-amd64 \
     && cmake --build "$REXSDK_DIR/out/build/linux-amd64" --config RelWithDebInfo --target rexglue --parallel 2 \
-    && test -x "$REXSDK_DIR/out/build/linux-amd64/RelWithDebInfo/rexgluerd" \
+    && test -x "$REXSDK_DIR/out/linux-amd64/RelWithDebInfo/rexgluerd" \
     && rm /tmp/rexglue-sdk-android.patch
 
 # Keep the existing custom shell configuration and helper utilities.
@@ -81,7 +81,7 @@ RUN mkdir -p "$ANDROID_HOME/cmdline-tools" \
     && builtins="$(find "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/lib/clang" -path "*/lib/linux/libclang_rt.builtins-aarch64-android.a" -print -quit)" \
     && test -n "$builtins" \
     && cp -f "$builtins" "$resource_dir/lib/linux/" \
-    && test -x "$REXSDK_DIR/out/build/linux-amd64/RelWithDebInfo/rexgluerd" \
+    && test -x "$REXSDK_DIR/out/linux-amd64/RelWithDebInfo/rexgluerd" \
     && test -f "$ANDROID_HOME/build-tools/36.0.0/apksigner" \
     && test -f /usr/share/mingw-w64/include/d3d11.h \
     && test -f /usr/share/mingw-w64/include/dxgi.h \
