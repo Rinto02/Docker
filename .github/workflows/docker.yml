@@ -38,6 +38,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Restore BuildKit ccache mount
+        uses: reproducible-containers/buildkit-cache-dance@v3
+        with:
+          cache-map: |
+            {"rottr-rexglue-ccache": "/root/.cache/ccache"}
+
       - name: Build and push image
         uses: docker/build-push-action@v6
         with:
