@@ -31,6 +31,8 @@ RUN apt-get update \
     && chmod +x /tmp/llvm.sh \
     && /tmp/llvm.sh 20 \
     && apt-get install -y --no-install-recommends clang-20 clang-tools-20 lld-20 llvm-20 \
+    && update-alternatives --install /usr/bin/clang clang /usr/bin/clang-20 100 \
+    && update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-20 100 \
     && ln -sf /usr/bin/python3 /usr/local/bin/python \
     && ln -sf "/usr/share/zoneinfo/$TZ" /etc/localtime \
     && echo "$TZ" > /etc/timezone \
@@ -40,6 +42,14 @@ RUN apt-get update \
 RUN git clone --recursive --branch v0.13.1 https://github.com/rexglue/rexglue-sdk.git "$REXSDK_DIR" \
     && git -C "$REXSDK_DIR" checkout v0.13.1 \
     && git -C "$REXSDK_DIR" submodule update --init --recursive
+
+# Apply the Android compatibility patch and prebuild the host ReXGlue codegen tool.
+COPY ./rexglue-sdk-android.patch /tmp/rexglue-sdk-android.patch
+RUN git -C "$REXSDK_DIR" apply /tmp/rexglue-sdk-android.patch \
+    && cmake --preset linux-amd64 -S "$REXSDK_DIR" \
+    && cmake --build "$REXSDK_DIR/out/build/linux-amd64" --config RelWithDebInfo --target rexglue --parallel 2 \
+    && test -x "$REXSDK_DIR/out/build/linux-amd64/RelWithDebInfo/rexgluerd" \
+    && rm /tmp/rexglue-sdk-android.patch
 
 # Keep the existing custom shell configuration and helper utilities.
 COPY ./proprietary/ /
@@ -62,6 +72,16 @@ RUN mkdir -p "$ANDROID_HOME/cmdline-tools" \
     && test -x /usr/bin/clang-20 \
     && test -x /usr/bin/clang++-20 \
     && test -x /usr/bin/ld.lld-20 \
+    && llvm_bin="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin" \
+    && for tool in clang clang++ llvm-ar llvm-ranlib llvm-strip llvm-nm llvm-objdump llvm-objcopy llvm-readelf ld.lld lld; do ln -sfn "/usr/bin/${tool}-20" "$llvm_bin/$tool"; done \
+    && mkdir -p /usr/local/bin \
+    && ln -sfn /usr/bin/ld.lld-20 /usr/local/bin/ld.lld \
+    && resource_dir="$(clang-20 -print-resource-dir)" \
+    && mkdir -p "$resource_dir/lib/linux" \
+    && builtins="$(find "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/lib/clang" -path "*/lib/linux/libclang_rt.builtins-aarch64-android.a" -print -quit)" \
+    && test -n "$builtins" \
+    && cp -f "$builtins" "$resource_dir/lib/linux/" \
+    && test -x "$REXSDK_DIR/out/build/linux-amd64/RelWithDebInfo/rexgluerd" \
     && test -f "$ANDROID_HOME/build-tools/36.0.0/apksigner" \
     && test -f /usr/share/mingw-w64/include/d3d11.h \
     && test -f /usr/share/mingw-w64/include/dxgi.h \
